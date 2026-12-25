@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WURMSH Tools — Free &amp; Private Smart Utilities</title>
+  <meta name="description" content="Fast, free, and 100% browser-private everyday tools by WURMSH: BMI &amp; Calorie Calculator, Text Tools, Unit Converter, and Image Compressor." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0B0D11; --surface: #13161E; --card: #191D28; --input: #0F1219;
+      --magenta: #FF007F; --yellow: #FFF200; --text: #FFFFFF; --muted: #9CA3AF;
+      --border: rgba(255,255,255,0.1); --border-m: rgba(255,0,127,0.45);
+    }
+    [data-theme="light"] {
+      --bg: #F4F6FA; --surface: #FFFFFF; --card: #EDF0F6; --input: #FFFFFF;
+      --text: #111827; --muted: #4B5563; --border: rgba(17,24,39,0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: "Inter", sans-serif; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+    header { position: sticky; top: 0; z-index: 100; background: rgba(11,13,17,0.92); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    [data-theme="light"] header { background: rgba(255,255,255,0.94); }
+    .h-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-family: "Outfit", sans-serif; font-weight: 900; font-size: 1.25rem; letter-spacing: 0.12em; }
+    .brand svg { width: 36px; height: 36px; }
+    .badge { font-size: 0.68rem; font-weight: 800; background: var(--magenta); color: #fff; padding: 3px 8px; border-radius: 99px; letter-spacing: 0.08em; }
+    .h-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-outline { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .btn-outline:hover { border-color: var(--magenta); }
+    .hero { padding: 36px 0 22px; text-align: center; }
+    .hero h1 { font-family: "Outfit", sans-serif; font-size: clamp(1.8rem, 4vw, 2.7rem); font-weight: 900; margin-bottom: 8px; }
+    .hero h1 span { color: var(--magenta); }
+    .hero p { color: var(--muted); max-width: 580px; margin: 0 auto; font-size: 0.96rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 22px 0 28px; }
+    .tab-btn { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: 0.2s; }
+    .tab-btn.active, .tab-btn:hover { background: var(--magenta); color: #fff; border-color: var(--magenta); }
+    .panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px; margin-bottom: 40px; }
+    .panel.active { display: block; }
+    .panel h2 { font-family: "Outfit", sans-serif; font-size: 1.35rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .panel h2::before { content: ""; width: 5px; height: 20px; background: var(--magenta); border-radius: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea { width: 100%; background: var(--input); border: 1px solid var(--border); color: var(--text); border-radius: 12px; padding: 11px 14px; font-size: 0.94rem; outline: none; font-family: inherit; }
+    input:focus, select:focus, textarea:focus { border-color: var(--magenta); }
+    .btn-primary { background: linear-gradient(135deg, #FF007F, #9D00FF); color: #fff; border: none; border-radius: 12px; padding: 11px 20px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .result-box { margin-top: 16px; padding: 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--border-m); font-size: 0.95rem; }
+    .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px; font-size: 0.84rem; }
+    .stat b { color: var(--yellow); font-size: 1.05rem; margin-right: 4px; }
+    [data-theme="light"] .stat b { color: #FF007F; }
+    footer { margin-top: auto; background: #07080B; color: #CBD5E1; border-top: 1px solid rgba(255,255,255,0.1); padding: 26px 0; text-align: center; font-size: 0.84rem; }
+    footer a { color: #FFF200; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container h-inner">
+      <a class="brand" href="https://www.wurmsh.com">
+        <svg viewBox="0 0 1000 1000"><rect width="1000" height="1000" fill="#111318" rx="180"/><path d="M180 300 L310 660 L500 380 L690 660 L820 300" fill="none" stroke="#FF01A2" stroke-width="88" stroke-linecap="round" stroke-linejoin="round"/><circle cx="500" cy="240" r="36" fill="#F0E500"/></svg>
+        <span>WURMSH</span><span class="badge">TOOLS</span>
+      </a>
+      <div class="h-actions">
+        <a class="btn-outline" href="https://www.wurmsh.com">← Back to Site</a>
+        <button class="btn-outline" onclick="toggleTheme()" type="button">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Smart Everyday <span>Web Tools</span></h1>
+      <p>100% browser-based, fast, and private. Your files and data never leave your device.</p>
+    </section>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('bmi', this)">BMI &amp; Calorie Calc</button>
+      <button class="tab-btn" onclick="showTab('text', this)">Text Tools</button>
+      <button class="tab-btn" onclick="showTab('unit', this)">Unit Converter</button>
+      <button class="tab-btn" onclick="showTab('img', this)">Image Compressor</button>
+    </div>
+
+    <!-- 1. BMI & CALORIE -->
+    <section id="tab-bmi" class="panel active">
+      <h2>BMI &amp; Daily Calorie Calculator</h2>
+      <div class="grid-2">
+        <div><label>Weight (kg)</label><input id="wKg" type="number" value="68.8" step="0.1" /></div>
+        <div><label>Height (cm)</label><input id="wCm" type="number" value="175.6" step="0.1" /></div>
+        <div><label>Age</label><input id="wAge" type="number" value="25" /></div>
+        <div><label>Gender</label><select id="wGen"><option value="m">Male</option><option value="f">Female</option></select></div>
+        <div><label>Activity Level</label>
+          <select id="wAct">
+            <option value="1.2">Sedentary</option>
+            <option value="1.375">Lightly Active</option>
+            <option value="1.55" selected>Moderately Active (Gym 3-5x)</option>
+            <option value="1.725">Very Active</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="calcBMI()">Calculate</button>
+      <div id="bmiOut" class="result-box" style="display:none;"></div>
+    </section>
+
+    <!-- 2. TEXT TOOLS -->
+    <section id="tab-text" class="panel">
+      <h2>Text Analyzer &amp; Case Converter</h2>
+      <textarea id="txtIn" rows="5" placeholder="Paste or type your text here..." oninput="updateTextStats()"></textarea>
+      <div class="stats">
+        <div class="stat"><b id="tWords">0</b>Words</div>
+        <div class="stat"><b id="tChars">0</b>Characters</div>
+        <div class="stat"><b id="tLines">0</b>Lines</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+        <button class="btn-outline" onclick="fmtText('upper')">UPPERCASE</button>
+        <button class="btn-outline" onclick="fmtText('lower')">lowercase</button>
+        <button class="btn-outline" onclick="fmtText('trim')">Clean Spaces</button>
+        <button class="btn-primary" onclick="copyText()">Copy Text</button>
+      </div>
+    </section>
+
+    <!-- 3. UNIT CONVERTER -->
+    <section id="tab-unit" class="panel">
+      <h2>Quick Unit Converter</h2>
+      <div class="grid-2">
+        <div><label>Category</label>
+          <select id="uType" onchange="convUnit()">
+            <option value="kg_lb">kg → lb</option>
+            <option value="lb_kg">lb → kg</option>
+            <option value="cm_ft">cm → ft</option>
+            <option value="km_mi">km → miles</option>
+            <option value="c_f">°C → °F</option>
+          </select>
+        </div>
+        <div><label>Value</label><input id="uVal" type="number" value="1" oninput="convUnit()" /></div>
+      </div>
+      <div id="unitOut" class="result-box">Result: <b>2.20 lb</b></div>
+    </section>
+
+    <!-- 4. IMAGE COMPRESSOR -->
+    <section id="tab-img" class="panel">
+      <h2>Private Image Compressor</h2>
+      <div class="grid-2">
+        <div><label>Select Image (JPG / PNG / WebP)</label><input id="imgFile" type="file" accept="image/*" /></div>
+        <div><label>Quality (<span id="qVal">75</span>%)</label><input id="imgQ" type="range" min="20" max="95" value="75" oninput="document.getElementById('qVal').innerText=this.value" /></div>
+      </div>
+      <button class="btn-primary" onclick="compressImg()">Compress &amp; Preview</button>
+      <div id="imgOut" class="result-box" style="display:none;"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© <span id="yr">2026</span> WURMSH Tools • <a href="https://www.wurmsh.com">wurmsh.com</a> • <a href="mailto:support@wurmsh.com">support@wurmsh.com</a></div>
+  </footer>
+
+  <script>
+    document.getElementById("yr").innerText = new Date().getFullYear();
+    function toggleTheme(){
+      const r = document.documentElement;
+      r.getAttribute("data-theme")==="light" ? r.removeAttribute("data-theme") : r.setAttribute("data-theme","light");
+    }
+    function showTab(id, btn){
+      document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+      document.getElementById("tab-"+id).classList.add("active");
+      btn.classList.add("active");
+    }
+    function calcBMI(){
+      const w=+wKg.value, h=+wCm.value/100, a=+wAge.value, g=wGen.value, act=+wAct.value;
+      if(!w||!h||!a) return;
+      const bmi = w/(h*h);
+      const bmr = g==="m" ? (10*w + 6.25*(h*100) - 5*a + 5) : (10*w + 6.25*(h*100) - 5*a - 161);
+      const tdee = Math.round(bmr*act);
+      let cat = bmi<18.5?"Underweight":bmi<25?"Normal weight":bmi<30?"Overweight":"Obese";
+      bmiOut.style.display="block";
+      bmiOut.innerHTML = `<b>BMI:</b> ${bmi.toFixed(1)} (${cat})<br><b>Maintenance Calories:</b> ${tdee} kcal/day<br><b>Lean Bulk (+300):</b> ${tdee+300} kcal/day • <b>Cut (-400):</b> ${Math.max(1200,tdee-400)} kcal/day`;
+    }
+    function updateTextStats(){
+      const t = txtIn.value;
+      tWords.innerText = t.trim() ? t.trim().split(/\s+/).length : 0;
+      tChars.innerText = t.length;
+      tLines.innerText = t ? t.split(/\n/).length : 0;
+    }
+    function fmtText(m){
+      if(m==="upper") txtIn.value = txtIn.value.toUpperCase();
+      if(m==="lower") txtIn.value = txtIn.value.toLowerCase();
+      if(m==="trim") txtIn.value = txtIn.value.replace(/\s+/g," ").trim();
+      updateTextStats();
+    }
+    function copyText(){ navigator.clipboard.writeText(txtIn.value); alert("Copied!"); }
+    function convUnit(){
+      const v=+uVal.value||0, t=uType.value; let r="";
+      if(t==="kg_lb") r=(v*2.20462).toFixed(2)+" lb";
+      if(t==="lb_kg") r=(v/2.20462).toFixed(2)+" kg";
+      if(t==="cm_ft") r=(v/30.48).toFixed(2)+" ft";
+      if(t==="km_mi") r=(v*0.621371).toFixed(2)+" miles";
+      if(t==="c_f") r=(v*9/5+32).toFixed(1)+" °F";
+      unitOut.innerHTML = `Result: <b>${r}</b>`;
+    }
+    function compressImg(){
+      const file = imgFile.files[0]; if(!file) return alert("Select an image first.");
+      const q = (+imgQ.value)/100;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = img.width; c.height = img.height;
+          c.getContext("2d").drawImage(img,0,0);
+          const url = c.toDataURL("image/jpeg", q);
+          const kb = Math.round((url.length*3/4)/1024);
+          imgOut.style.display="block";
+          imgOut.innerHTML = `<b>Original:</b> ${Math.round(file.size/1024)} KB → <b>Compressed:</b> ${kb} KB<br><a href="${url}" download="wurmsh-compressed.jpg" class="btn-primary" style="display:inline-block;margin-top:10px;">Download Image</a>`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  </script>
+</body>
+</html>
